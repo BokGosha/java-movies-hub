@@ -36,7 +36,7 @@ public class MoviesApiTest {
                 .build();
     }
 
-    @AfterEach
+    @BeforeEach
     void cleanUp() {
         server.getMoviesStore().clear();
     }
@@ -46,6 +46,34 @@ public class MoviesApiTest {
         if (server != null) {
             server.stop();
         }
+    }
+
+    @Test
+    void unknownMethod_returnsError() throws Exception {
+        String jsonMovie = "{\"title\": \"Мстители\", \"year\": 2012}";
+
+        HttpRequest request1 = HttpRequest.newBuilder()
+                .uri(URI.create(BASE + "/movies"))
+                .header("Content-Type", "application/json")
+                .PUT(HttpRequest.BodyPublishers.ofString(jsonMovie))
+                .build();
+
+        HttpResponse.BodyHandler<String> responseBodyHandler =
+                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8);
+
+        HttpResponse<String> response1 = client.send(request1, responseBodyHandler);
+
+        assertEquals(405, response1.statusCode(), "PUT /movies должен вернуть 405");
+
+        HttpRequest request2 = HttpRequest.newBuilder()
+                .uri(URI.create(BASE + "/movies"))
+                .header("Content-Type", "application/json")
+                .HEAD()
+                .build();
+
+        HttpResponse<String> response2 = client.send(request2, responseBodyHandler);
+
+        assertEquals(405, response2.statusCode(), "HEAD должен вернуть 405");
     }
 
     @Test
